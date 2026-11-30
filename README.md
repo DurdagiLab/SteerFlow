@@ -1,4 +1,4 @@
-# SteerFlow: Automated Steered Molecular Dynamics for Protein–Ligand Unbinding
+# SteerFlow: Automated Steered Molecular Dynamics for Protein-Ligand Unbinding
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
 ![Engine](https://img.shields.io/badge/Engine-GROMACS%202021%2B-green)
@@ -7,7 +7,7 @@
 ![Status](https://img.shields.io/badge/Status-Research%20Workflow-red)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
-SteerFlow is an automated two-stage workflow for running **constant-velocity steered molecular dynamics (SMD)** on series of protein–ligand complexes with **GROMACS** and the **CHARMM36m/CGenFF** force fields. Stage 1 selects a consensus pulling direction. Stage 2 runs and analyses multi-replica pulling simulations.
+SteerFlow is an automated two-stage workflow for running **constant-velocity steered molecular dynamics (SMD)** on series of protein-ligand complexes with **GROMACS** and the **CHARMM36m/CGenFF** force fields. Stage 1 selects a consensus pulling direction. Stage 2 runs and analyses multi-replica pulling simulations.
 
 ---
 
