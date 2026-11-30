@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# GROMACS run outputs (large / regenerated)
+*.xtc
+*.trr
+*.tpr
+*.cpt
+*.edr
+*.log
+*.xvg
+*.gro
+*.ndx
+*.top
+*.itp
+*.prm
+\#*\#
+pull_backup_*/
+*_str_files/
+
+# Third-party software and force fields (licensed separately; never commit)
+*.ff/
+cgenff*/
+silcsbio*/
+cgenff_charmm2gmx*.py
+
+# Stage 1 outputs
+converted_pdb_for_vmd/
+vmd_single/
+vmd_all_global_direction.tcl
+global_candidate_scores.csv
+pulling_direction_report.csv
+bottleneck_profiles.csv
+global_pull_vector.txt
+pulling_direction_summary.txt
+multipath_report.txt
+bottleneck_residues.txt
+global_pull_mdp_snippet.mdp
+
+# Structures and figures (keep inputs out of the public repo)
+*.pdb
+*.mae
+*.maegz
+*.mol2
+*.png
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
