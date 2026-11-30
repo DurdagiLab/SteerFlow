@@ -29,7 +29,7 @@ The workflow combines:
 
 ```mermaid
 flowchart LR
-    A[Protein–ligand complexes<br/>.pdb / .mae / .maegz] --> B[find_pulling_direction.py]
+    A[Protein-ligand complexes<br/>.pdb / .mae / .maegz] --> B[find_pulling_direction.py]
     B --> C[global_pull_vector.txt]
     C --> D[autosmd_onepro_software.py]
     E[Ligand .mol2 + receptor .pdb] --> D
