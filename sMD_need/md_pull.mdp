@@ -1,0 +1,153 @@
+; ==============================================================================
+; SteerFlow | Stage 5: constant-velocity steered MD (md_pull.mdp)
+; ==============================================================================
+; Purpose:
+;   3 ns constant-velocity SMD. The ligand (group Lig) is pulled away from the
+;   receptor (group Pro) along a fixed unit vector by a harmonic spring whose
+;   reference point moves at constant speed. The force and coordinate traces
+;   (pullf.xvg / pullx.xvg) give the rupture force and the pulling work.
+;
+; Pull model:
+;   pull-coord1-type      umbrella (harmonic spring, k = 600 kJ mol^-1 nm^-2)
+;   pull-coord1-geometry  direction-periodic (displacement projected on the
+;                         pull vector; allows distances > L/2, requires a box
+;                         that does not change in time, hence pcoupl = no)
+;   pull-coord1-rate      0.001 nm/ps (1 nm/ns, about 1 m/s)
+;   Pull distance         0.001 nm/ps x 3000 ps = 3.0 nm of spring travel
+;   pull-coord1-start     yes (initial COM distance added to the reference)
+;   PBC references        pull-group*-pbcatom plus
+;                         pull-pbc-ref-prev-step-com = yes
+;   Output                pull force/coordinate every 5 steps (10 fs), with
+;                         reference value and vector components printed
+;
+; Restraints (define = -DPOSRES_CA_FAR):
+;   Only C-alpha atoms farther than 1.2 nm from every ligand heavy atom are
+;   restrained (1000 kJ mol^-1 nm^-2; files posre_ca_far_*.itp written by
+;   autosmd_onepro_software.py). This is mode 3 of Truong et al. (Sci Rep
+;   14, 10475, 2024; "Tham et al." in older comments). Restraining all heavy
+;   atoms (mode 1) or all C-alpha atoms (mode 2) over-rigidifies the pocket
+;   and inflates F_max and W_pull. Restraining very few atoms lets the
+;   receptor rotate and the ligand collide with the pocket wall. Modes 3-4
+;   were recommended as the compromise.
+;
+; Other settings:
+;   Integrator      leap-frog MD, dt = 2 fs, 1 500 000 steps (3 ns),
+;                   continuation from npt_unrestrained.cpt
+;   Ensemble        NVT; V-rescale 310 K, tau_t = 1.0 ps
+;   Electrostatics  PME, 1.2 nm, ewald_rtol = 1e-5; vdW cut-off 1.2 nm
+;                   with force-switch at 1.0 nm
+;   Output          compressed coordinates and energies every 1 ps
+;
+; Example instance:
+;   This copy is filled in for ligand AN-584_43416482, replica 1, of the
+;   PRMT5:MEP50 study (CHARMM36m / CGenFF 5.0):
+;     pull-coord1-vec       = 0.409528 -0.179601 -0.894444 (global vector)
+;     pull-group1-pbcatom   = 7466   (central protein C-alpha)
+;     pull-group2-pbcatom   = 14619  (ligand heavy atom nearest its centroid)
+;   The PBC atom indices and the vector are system-specific. For new systems
+;   they are determined automatically by autosmd_onepro_software.py.
+;
+; Role in SteerFlow:
+;   Reference copy. At run time the workflow writes md_pull_new.mdp with
+;   system-specific values. One deliberate difference: the generated file
+;   removes centre-of-mass motion separately for the two groups
+;   (comm-grps = Protein_LIG Water_and_ions), whereas this reference copy
+;   uses comm-grps = System.
+; ==============================================================================
+
+title                   = Steered MD Pulling 3 ns (mode 3: Cα > 1.2 nm from ligand)
+define                  = -DPOSRES_CA_FAR
+
+; --- Integrator ---
+integrator              = md
+dt                      = 0.002
+nsteps                  = 1500000      ; 3 ns at dt=2 fs; total pull = 3.0 nm at 1 m/s
+continuation            = yes
+
+; --- Output ---
+; Trajectory  : 1 ps   -> 3000 frames, suitable for contact and RMSD analysis
+; Energy      : 1 ps   -> 3000 frames
+; pullf/pullx : 0.01 ps = 10 fs -> 300000 frames, high-resolution force/displacement traces
+nstxout                 = 0
+nstvout                 = 0
+nstfout                 = 0
+nstxout-compressed      = 500          ; every 1 ps -> 3000 frames / 3 ns
+compressed-x-precision  = 1000
+nstenergy               = 500          ; every 1 ps -> 3000 frames / 3 ns
+nstlog                  = 500          ; every 1 ps
+
+; --- Constraints ---
+constraint_algorithm    = lincs
+constraints             = h-bonds
+lincs_iter              = 2
+lincs_order             = 6
+
+; --- Neighbour search ---
+cutoff-scheme           = Verlet
+nstlist                 = 20
+rlist                   = 1.2
+
+; --- Electrostatics ---
+coulombtype             = PME
+rcoulomb                = 1.2
+pme_order               = 4
+fourierspacing          = 0.12
+ewald_rtol              = 1e-5
+
+; --- Van der Waals ---
+vdwtype                 = Cut-off
+vdw-modifier            = force-switch
+rvdw-switch             = 1.0
+rvdw                    = 1.2
+DispCorr                = no
+
+; --- Temperature coupling ---
+tcoupl                  = V-rescale
+tc-grps                 = Protein_LIG  Water_and_ions
+tau_t                   = 1.0          1.0
+ref_t                   = 310          310
+
+; --- Pressure coupling ---
+; Disabled because direction-periodic pulling requires a fixed simulation box.
+pcoupl                  = no
+
+; --- Velocity generation ---
+gen_vel                 = no
+
+; --- Center-of-mass motion removal ---
+nstcomm                 = 100
+comm-mode               = Linear
+comm-grps               = System
+
+pbc                     = xyz
+
+; ==============================================================================
+; Pull code: constant-velocity SMD
+; ==============================================================================
+pull                          = yes
+pull-ncoords                  = 1
+pull-ngroups                  = 2
+
+pull-group1-name              = Pro
+pull-group2-name              = Lig
+
+pull-group1-pbcatom           = 7466
+pull-group2-pbcatom           = 14619
+pull-pbc-ref-prev-step-com    = yes
+
+pull-coord1-type              = umbrella
+pull-coord1-geometry          = direction-periodic
+pull-coord1-groups            = 1 2
+pull-coord1-start             = yes
+pull-coord1-dim               = Y Y Y
+pull-coord1-vec               = 0.409528 -0.179601 -0.894444
+pull-coord1-rate              = 0.001           ; nm ps^-1 = 1.0 nm/ns = 1 m/s
+pull-coord1-k                 = 600.0           ; kJ mol^-1 nm^-2
+
+; Pull output: high temporal resolution for rupture-force detection
+pull-print-ref-value          = yes
+pull-print-components         = yes
+pull-nstxout                  = 5              ; every 10 fs -> 300000 frames / 3 ns
+pull-nstfout                  = 5              ; every 10 fs -> 300000 frames / 3 ns
+pull-xout-average             = no
+pull-fout-average             = no

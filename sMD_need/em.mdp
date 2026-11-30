@@ -1,0 +1,51 @@
+; ==============================================================================
+; SteerFlow | Stage 1: energy minimisation (em.mdp)
+; ==============================================================================
+; Purpose:
+;   Steepest-descent minimisation of the solvated, ionised protein-ligand
+;   system. It removes steric clashes introduced by complex assembly,
+;   solvation and ion placement before the system is heated.
+;
+; Convergence criterion:
+;   Maximum force < 500 kJ mol^-1 nm^-1, or 100 000 steps (initial step
+;   0.002 nm).
+;
+; Key settings:
+;   Electrostatics  PME, rcoulomb = 1.2 nm, order 4, Fourier spacing 0.12 nm
+;   van der Waals   cut-off 1.2 nm, force-switch from 1.0 nm, no DispCorr
+;   PBC             xyz
+;
+; Role in SteerFlow:
+;   Reference copy of the protocol. autosmd_onepro_software.py copies the
+;   sMD_need/ folder into each ligand work directory, but it regenerates the
+;   .mdp file actually used for this stage at run time. Keep both in sync when
+;   the protocol is modified.
+;   (The generated file omits pme_order and fourierspacing, which then take
+;   the GROMACS defaults of 4 and 0.12 nm, i.e. the same values as here.)
+; ==============================================================================
+
+integrator              = steep
+emtol                   = 500.0
+emstep                  = 0.002
+nsteps                  = 100000
+
+nstxout-compressed      = 500
+nstlog                  = 500
+nstenergy               = 500
+
+cutoff-scheme           = Verlet
+nstlist                 = 20
+rlist                   = 1.2
+
+coulombtype             = PME
+rcoulomb                = 1.2
+pme_order               = 4
+fourierspacing          = 0.12
+
+vdwtype                 = Cut-off
+vdw-modifier            = force-switch
+rvdw-switch             = 1.0
+rvdw                    = 1.2
+
+DispCorr                = no
+pbc                     = xyz

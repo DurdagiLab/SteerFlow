@@ -1,0 +1,101 @@
+; ==============================================================================
+; SteerFlow | Stage 2: position-restrained NVT equilibration (nvt.mdp)
+; ==============================================================================
+; Purpose:
+;   1 ns heating/thermalisation of the minimised system to 310 K at constant
+;   volume. Protein heavy atoms are harmonically restrained (define =
+;   -DPOSRES, posre*.itp from pdb2gmx) so that solvent and ions relax around
+;   the complex without perturbing the starting pose.
+;
+; Key settings:
+;   Integrator      leap-frog MD, dt = 2 fs, 500 000 steps (1 ns)
+;   Constraints     LINCS, bonds to hydrogen
+;   Thermostat      V-rescale, 310 K, tau_t = 0.5 ps,
+;                   groups Protein_LIG / Water_and_ions
+;   Barostat        none (NVT)
+;   Velocities      Maxwell-Boltzmann at 310 K (gen_vel = yes)
+;   Electrostatics  PME, 1.2 nm; vdW cut-off 1.2 nm with force-switch at 1.0 nm
+;   Output          energies every 1 ps; compressed coordinates every 5 ps
+;
+; Replicas:
+;   This file uses gen_seed = -1 (random seed). In the automated workflow the
+;   generated nvt.mdp sets a replica-specific, reproducible seed instead
+;   (1111, 2222, 3333, ...), which is the only difference between replicas.
+;
+; Restraint scope:
+;   The ligand-aware C-alpha restraint (-DPOSRES_CA_FAR; mode 3 of
+;   Truong et al., Sci Rep 14, 10475, 2024) is applied only in the SMD stage.
+;
+; Role in SteerFlow:
+;   Reference copy of the protocol. autosmd_onepro_software.py copies the
+;   sMD_need/ folder into each ligand work directory, but it regenerates the
+;   .mdp file actually used for this stage at run time. Keep both in sync when
+;   the protocol is modified.
+; ==============================================================================
+
+title                   = Restrained NVT Equilibration 1 ns
+define                  = -DPOSRES
+
+; --- Integrator ---
+integrator              = md
+dt                      = 0.002
+nsteps                  = 500000      ; 1 ns
+
+; --- Output ---
+nstxout                 = 0
+nstvout                 = 0
+nstfout                 = 0
+nstenergy               = 500         ; every 1 ps
+nstlog                  = 500         ; every 1 ps
+nstxout-compressed      = 2500        ; every 5 ps -> 200 frames over 1 ns
+compressed-x-precision  = 1000
+
+; --- Continuation ---
+continuation            = no
+
+; --- Constraints ---
+constraint_algorithm    = lincs
+constraints             = h-bonds
+lincs_iter              = 2
+lincs_order             = 6
+
+; --- Neighbour search ---
+cutoff-scheme           = Verlet
+nstlist                 = 20
+rlist                   = 1.2
+
+; --- Electrostatics ---
+coulombtype             = PME
+rcoulomb                = 1.2
+pme_order               = 4
+fourierspacing          = 0.12
+
+; --- Van der Waals ---
+vdwtype                 = Cut-off
+vdw-modifier            = force-switch
+rvdw-switch             = 1.0
+rvdw                    = 1.2
+DispCorr                = no
+
+; --- Temperature coupling ---
+tcoupl                  = V-rescale
+tc-grps                 = Protein_LIG  Water_and_ions
+tau_t                   = 0.5          0.5
+ref_t                   = 310          310
+
+; --- Pressure coupling ---
+; Disabled because this stage is performed in the canonical NVT ensemble.
+pcoupl                  = no
+
+; --- Velocity generation ---
+gen_vel                 = yes
+gen_temp                = 310
+gen_seed                = -1
+
+; --- Center-of-mass motion removal ---
+nstcomm                 = 100
+comm-mode               = Linear
+comm-grps               = System
+
+; --- Periodic boundary conditions ---
+pbc                     = xyz

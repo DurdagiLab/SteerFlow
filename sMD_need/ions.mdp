@@ -1,0 +1,44 @@
+; ==============================================================================
+; SteerFlow | Stage 0: ion-placement pre-processing (ions.mdp)
+; ==============================================================================
+; Purpose:
+;   Run-parameter file passed to gmx grompp to build ions.tpr, the binary input
+;   that gmx genion needs to replace solvent molecules with Na+/Cl- ions
+;   (neutralisation plus 0.15 M NaCl). No dynamics are performed. The
+;   steepest-descent settings only make the .tpr formally valid, and the
+;   non-bonded treatment matches all later stages.
+;
+; Key settings:
+;   Integrator      steepest descent (emtol 1000 kJ mol^-1 nm^-1, 50 000 steps)
+;   Electrostatics  PME, rcoulomb = 1.2 nm
+;   van der Waals   cut-off 1.2 nm, force-switch from 1.0 nm, no DispCorr
+;                   (CHARMM36-recommended settings)
+;   PBC             xyz
+;
+; Role in SteerFlow:
+;   Reference copy of the protocol. autosmd_onepro_software.py copies the
+;   sMD_need/ folder into each ligand work directory, but it regenerates the
+;   .mdp file actually used for this stage at run time. Keep both in sync when
+;   the protocol is modified.
+;   (The generated file is identical to this one.)
+; ==============================================================================
+
+integrator      = steep
+emtol           = 1000.0
+emstep          = 0.01
+nsteps          = 50000
+
+cutoff-scheme   = Verlet
+nstlist         = 20
+rlist           = 1.2
+
+coulombtype     = PME
+rcoulomb        = 1.2
+
+vdwtype         = Cut-off
+vdw-modifier    = force-switch
+rvdw-switch     = 1.0
+rvdw            = 1.2
+
+DispCorr        = no
+pbc             = xyz

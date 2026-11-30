@@ -1,0 +1,101 @@
+; ==============================================================================
+; SteerFlow | Stage 4: unrestrained NPT equilibration (npt_unrestrained.mdp)
+; ==============================================================================
+; Purpose:
+;   2 ns of fully unrestrained NPT dynamics at 310 K and 1 bar. The complex
+;   relaxes freely before pulling, and the final frame and checkpoint
+;   (npt_unrestrained.gro/.cpt) are the starting state for SMD. The ligand
+;   RMSD over this run (after fitting on the protein) is the pre-pull quality
+;   gate (default threshold 0.30 nm).
+;
+; Key settings:
+;   Integrator      leap-frog MD, dt = 2 fs, 1 000 000 steps (2 ns),
+;                   continuation = yes
+;   Restraints      none (define = -DPOSRES must NOT be set)
+;   Constraints     LINCS, bonds to hydrogen
+;   Thermostat      V-rescale, 310 K, tau_t = 0.5 ps,
+;                   groups Protein_LIG / Water_and_ions
+;   Barostat        C-rescale, isotropic, 1 bar, tau_p = 2.0 ps,
+;                   compressibility 4.5e-5 bar^-1
+;   Electrostatics  PME, 1.2 nm; vdW cut-off 1.2 nm with force-switch at 1.0 nm
+;   Output          energies every 1 ps; compressed coordinates every 2 ps
+;                   (1000 frames)
+;
+; Role in SteerFlow:
+;   Reference copy of the protocol. autosmd_onepro_software.py copies the
+;   sMD_need/ folder into each ligand work directory, but it regenerates the
+;   .mdp file actually used for this stage at run time. Keep both in sync when
+;   the protocol is modified.
+;   (The generated file is parameter-identical to this one.)
+; ==============================================================================
+
+title                   = Unrestrained NPT Equilibration 2 ns
+
+; --- Restraints ---
+; No position restraints are applied in this stage.
+; Do not enable: define = -DPOSRES
+
+; --- Integrator ---
+integrator              = md
+dt                      = 0.002
+nsteps                  = 1000000     ; 2 ns
+
+; --- Output ---
+nstxout                 = 0
+nstvout                 = 0
+nstfout                 = 0
+nstenergy               = 500         ; every 1 ps
+nstlog                  = 500         ; every 1 ps
+nstxout-compressed      = 1000        ; every 2 ps -> 1000 frames over 2 ns
+compressed-x-precision  = 1000
+
+; --- Continuation ---
+continuation            = yes
+
+; --- Constraints ---
+constraint_algorithm    = lincs
+constraints             = h-bonds
+lincs_iter              = 2
+lincs_order             = 6
+
+; --- Neighbour search ---
+cutoff-scheme           = Verlet
+nstlist                 = 20
+rlist                   = 1.2
+
+; --- Electrostatics ---
+coulombtype             = PME
+rcoulomb                = 1.2
+pme_order               = 4
+fourierspacing          = 0.12
+
+; --- Van der Waals ---
+vdwtype                 = Cut-off
+vdw-modifier            = force-switch
+rvdw-switch             = 1.0
+rvdw                    = 1.2
+DispCorr                = no
+
+; --- Temperature coupling ---
+tcoupl                  = V-rescale
+tc-grps                 = Protein_LIG  Water_and_ions
+tau_t                   = 0.5          0.5
+ref_t                   = 310          310
+
+; --- Pressure coupling ---
+pcoupl                  = C-rescale
+pcoupltype              = isotropic
+tau_p                   = 2.0
+ref_p                   = 1.0
+compressibility         = 4.5e-5
+
+; --- Velocity generation ---
+gen_vel                 = no
+
+; --- Center-of-mass motion removal ---
+nstcomm                 = 100
+comm-mode               = Linear
+comm-grps               = System
+
+; --- Periodic boundary conditions ---
+pbc                     = xyz

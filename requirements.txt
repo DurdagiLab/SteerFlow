@@ -1,0 +1,5 @@
+# SteerFlow Python dependencies
+# find_pulling_direction.py uses only the Python standard library.
+numpy>=1.20        # required by autosmd_onepro_software.py
+matplotlib>=3.3    # optional: post-pull summary figures
+networkx>=2.0      # required by the third-party cgenff_charmm2gmx_py3_nx2.py converter
