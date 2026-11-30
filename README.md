@@ -330,7 +330,7 @@ BASE_DIR/                                   # Stage 2
 
 If you use SteerFlow in your research or publication, please cite it as follows:
 
-İsaoğlu, M., & Durdağı, S. (2026). SteerFlow: Automated Steered Molecular Dynamics Workflow for Protein–Ligand Unbinding (Version 1.0) [Source Code]. https://github.com/DurdagiLab/SteerFlow
+İsaoğlu, M., & Durdağı, S. (2026). SteerFlow: Automated Steered Molecular Dynamics Workflow for Protein-Ligand Unbinding (Version 1.0) [Source Code]. https://github.com/DurdagiLab/SteerFlow
 
 Please also cite the methods and software the workflow depends on:
 
